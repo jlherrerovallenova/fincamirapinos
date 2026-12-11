@@ -18,6 +18,7 @@ import { useDialog } from '../../context/DialogContext';
 import { useAuth } from '../../context/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { sanitizeStorageFileName } from '../../utils/sanitizeFileName';
+import { getEdgeFunctionErrorMessage } from '../../utils/supabaseFunctionError';
 
 // Importamos la imagen de la firma (asegúrate de que la ruta sea correcta según tu estructura)
 // import firmaImg from '../../../assets/Firma.png';
@@ -406,14 +407,14 @@ export default function EmailComposerModal({
 
         const { data, error } = await supabase.functions.invoke('send-email', {
           body: {
-            to: leadEmail,
-            subject,
+            to: leadEmail.trim(),
+            subject: subject.trim(),
             html: htmlFullMessage,
           },
         });
 
         if (error || data?.error) {
-          const msg = data?.error || error?.message || 'Error desconocido';
+          const msg = await getEdgeFunctionErrorMessage(error, data, 'Error desconocido');
           throw new Error(msg);
         }
 

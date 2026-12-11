@@ -7,6 +7,7 @@ import type { EditorRef } from 'react-email-editor';
 import { Loader2, ArrowLeft, Save, Send, Eye } from 'lucide-react';
 import { AppNotification } from '../components/AppNotification';
 import { SendNewsletterModal } from '../components/newsletters/SendNewsletterModal';
+import { getEdgeFunctionErrorMessage } from '../utils/supabaseFunctionError';
 
 export default function NewsletterEditor() {
     const { id } = useParams<{ id: string }>();
@@ -128,7 +129,7 @@ export default function NewsletterEditor() {
             });
 
             if (error || data?.error) {
-                const errorMsg = data?.error || error?.message || 'Error desconocido en el servidor';
+                const errorMsg = await getEdgeFunctionErrorMessage(error, data, 'Error desconocido en el servidor');
                 throw new Error(errorMsg);
             }
 

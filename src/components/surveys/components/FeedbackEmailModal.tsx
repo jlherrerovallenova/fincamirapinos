@@ -5,6 +5,7 @@ import { supabase } from '../../../lib/supabase';
 import { getFeedbackEmailTemplate } from '../utils/feedbackTemplates';
 import { useDialog } from '../../../context/DialogContext';
 import { useAuth } from '../../../context/AuthContext';
+import { getEdgeFunctionErrorMessage } from '../../../utils/supabaseFunctionError';
 
 interface Props {
   isOpen: boolean;
@@ -49,14 +50,15 @@ export default function FeedbackEmailModal({ isOpen, onClose, lead, onSuccess, i
 
       const { data, error: sendError } = await supabase.functions.invoke('send-email', {
         body: {
-          to: lead.email,
+          to: lead.email.trim(),
           subject: 'Una breve opinión sobre Finca Mirapinos',
           html: emailHtml,
         },
       });
 
       if (sendError || data?.error) {
-        throw new Error(data?.error || sendError?.message || 'Error al enviar el email');
+        const msg = await getEdgeFunctionErrorMessage(sendError, data, 'Error al enviar el email');
+        throw new Error(msg);
       }
 
       const { error: dbError } = await (supabase as any)
